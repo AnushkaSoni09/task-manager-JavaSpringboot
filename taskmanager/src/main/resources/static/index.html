@@ -1,0 +1,56 @@
+<<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+</head>
+<body>
+
+<h2>Task Manager</h2>
+
+<input type="text" id="title" placeholder="Enter task">
+<input type="text" id="status" placeholder="Enter status">
+
+<button onclick="addTask()">Add Task</button>
+
+<h3>Tasks:</h3>
+<ul id="taskList"></ul>
+
+<script>
+    const API_URL = "http://localhost:8080/tasks";
+
+    function fetchTasks() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("taskList");
+                list.innerHTML = "";
+
+                data.forEach(task => {
+                    const li = document.createElement("li");
+                    li.innerText = task.title + " - " + task.status;
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    function addTask() {
+        const title = document.getElementById("title").value;
+        const status = document.getElementById("status").value;
+
+        fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ title, status })
+        }).then(() => {
+            fetchTasks();
+        });
+    }
+
+    // Load tasks when page opens
+    fetchTasks();
+</script>
+
+</body>
+</html>
